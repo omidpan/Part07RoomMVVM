@@ -1,5 +1,4 @@
 package ca.qc.chc.andriond.part07roommvvm
-
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -7,10 +6,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import ca.qc.chc.andriond.part07roommvvm.model.Note
+import ca.qc.chc.andriond.part07roommvvm.ui.screen.NoteScreen
 import ca.qc.chc.andriond.part07roommvvm.ui.theme.Part07RoomMVVMTheme
 
 class MainActivity : ComponentActivity() {
@@ -18,30 +18,24 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            val notes = remember { mutableStateListOf<Note>() }
+
             Part07RoomMVVMTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                    NoteScreen(
+                        modifier = Modifier.padding(innerPadding),
+                        notes = notes,
+                        onAddNote = { note -> notes.add(note) },
+                        onRemoveNote = { note -> notes.remove(note) },
+                        onUpdateNote = { updatedNote ->
+                            val index = notes.indexOfFirst { it.id == updatedNote.id }
+                            if (index != -1) {
+                                notes[index] = updatedNote
+                            }
+                        }
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    Part07RoomMVVMTheme {
-        Greeting("Android")
     }
 }
